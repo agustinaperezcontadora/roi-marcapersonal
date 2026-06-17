@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medidor de ROI de Marca Personal · Cra. Agustina Pérez</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --pink-bg:#F2DAD6; --cream:#FCF7F4; --cream-2:#F7E9E5;
+  --salmon:#DB918F; --salmon-soft:#EBC4C2;
+  --azul:#02536A; --azul-soft:#CFE0E5;
+  --cacao:#6A4C44; --cacao-soft:#DFD0CB;
+  --ink:#2C211D; --muted:#937873; --line:#E8CAC4;
+  --terra:#A8504B; --terra-soft:#EAC9C5;
+  --display:'Space Grotesk',system-ui,sans-serif;
+  --mono:'Space Mono','SFMono-Regular',Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--display);background:var(--pink-bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;padding:0 0 80px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+/* numbers use mono; everything else Grotesk */
+input[type=number]{font-family:var(--mono);font-weight:700}
+.n{font-family:var(--mono)}
+
+/* HERO */
+header{padding:46px 0 22px}
+.mark{font-size:17px;font-weight:700;letter-spacing:.5px;color:var(--azul)}
+.mark b{color:var(--salmon)}
+.eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--salmon);font-weight:700}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.06;font-weight:700;color:var(--azul);margin:16px 0 6px;letter-spacing:-.5px}
+h1 em{font-style:normal;color:var(--salmon);display:block}
+.lede{max-width:680px;color:var(--cacao);font-size:15.5px;margin-top:14px}
+.lede strong{color:var(--ink)}
+
+section{margin-top:30px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:13px;color:var(--salmon);font-weight:700;border:1.5px solid var(--salmon);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none}
+.sec-title{font-size:21px;font-weight:600;color:var(--azul)}
+.sec-sub{font-size:13.5px;color:var(--muted);width:100%;max-width:780px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card+.card{margin-top:16px}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:680px){.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;letter-spacing:.3px;color:var(--cacao);font-weight:700;margin-bottom:6px}
+.field .hint{font-size:11.5px;color:var(--muted);font-weight:400;display:block;margin-top:4px;line-height:1.35}
+input,select{width:100%;font-family:var(--display);font-size:15px;color:var(--azul);font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--salmon);box-shadow:0 0 0 3px var(--salmon-soft)}
+select{cursor:pointer}
+input[type=number]{font-size:16px}
+
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--azul);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+ ";color:var(--salmon);font-weight:700}
+details[open] summary:before{content:"– "}
+.where{font-size:12.5px;color:var(--cacao);margin-top:10px}
+.where li{margin:6px 0 6px 4px;list-style:none;padding-left:18px;position:relative;line-height:1.4}
+.where li:before{content:"›";position:absolute;left:0;color:var(--salmon);font-weight:700}
+.where b{color:var(--azul)}
+
+.toggle{display:flex;align-items:center;gap:10px;background:var(--cream-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.toggle input{width:auto}
+.toggle label{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;cursor:pointer}
+
+/* investment map */
+table{width:100%;border-collapse:collapse}
+.imap th{font-size:11px;letter-spacing:.2px;color:var(--cacao);font-weight:700;text-align:left;padding:0 8px 8px}
+.imap td{padding:5px 8px 5px 0;vertical-align:middle}
+.imap input,.imap select{padding:8px 9px;font-size:13px}
+.imap .verdict{text-align:center}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;padding:5px 11px;border-radius:20px;white-space:nowrap}
+.chip.escalar{background:var(--azul);color:#fff}.chip.mantener{background:var(--cacao);color:#fff}
+.chip.vigilar{background:var(--salmon);color:#fff}.chip.cortar{background:var(--terra);color:#fff}
+.chip.idle{background:#EEE2DE;color:var(--muted)}
+.rm{border:none;background:none;color:var(--terra);font-size:18px;cursor:pointer;line-height:1;padding:4px 7px;border-radius:6px}
+.rm:hover{background:var(--terra-soft)}
+.btn{font-weight:700;font-size:13.5px;letter-spacing:.2px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);border-radius:10px;padding:11px 18px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--azul);color:#fff}
+.btn.solid{background:var(--azul);color:#fff}.btn.solid:hover{background:#01404f}
+.btn.ghost{border-color:var(--salmon);color:var(--salmon)}.btn.ghost:hover{background:var(--salmon);color:#fff}
+.btn.big{font-size:15px;padding:14px 26px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cta-row{display:flex;justify-content:center;margin-top:26px}
+
+/* DIAGNOSIS */
+.diag{background:var(--azul);color:#fff;border-radius:22px;padding:30px;border:none}
+.diag .eyebrow{color:var(--salmon-soft)}
+.est-pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;background:rgba(255,255,255,.14);color:#fff;padding:5px 11px;border-radius:20px;margin-top:10px}
+.health{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;margin-top:16px}
+@media(max-width:680px){.health{grid-template-columns:1fr}}
+.gauge{position:relative;width:200px;height:200px;margin:0 auto}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .num b{font-family:var(--mono);font-size:46px;font-weight:700;line-height:1;color:#fff}
+.gauge .num s{text-decoration:none;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--salmon-soft);margin-top:5px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:520px){.pillars{grid-template-columns:1fr}}
+.pillar{background:rgba(255,255,255,.07);border-radius:14px;padding:14px}
+.pillar .pn{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.pillar.confianza .pn{color:#F2B8B5}.pillar.seriedad .pn{color:#9FD0DD}.pillar.crecimiento .pn{color:#D8B9B1}
+.pillar .pv{font-family:var(--mono);font-size:28px;font-weight:700;line-height:1}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .6s ease}
+.pillar.confianza .bar i{background:#DB918F}.pillar.seriedad .bar i{background:#5FB0C6}.pillar.crecimiento .bar i{background:#C79B90}
+.pillar .pd{font-size:11.5px;color:rgba(255,255,255,.72);margin-top:9px;line-height:1.4}
+
+.verdict-card{border-radius:18px;padding:24px;margin-top:18px;border-left:6px solid}
+.verdict-card .vk{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.verdict-card .vt{font-size:23px;font-weight:700;line-height:1.12;margin-bottom:10px}
+.verdict-card .vb{font-size:14.5px;line-height:1.55}
+.verdict-card .va{margin-top:14px;font-size:14px;font-weight:600;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.55)}
+.verdict-card .va b{font-size:11px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px;opacity:.7;font-weight:700}
+.v-azul{background:var(--azul-soft);border-color:var(--azul);color:#06303d}.v-azul .vt{color:var(--azul)}
+.v-salmon{background:var(--salmon-soft);border-color:var(--salmon);color:#5e2522}.v-salmon .vt{color:var(--terra)}
+.v-cacao{background:var(--cacao-soft);border-color:var(--cacao);color:#3d2b25}.v-cacao .vt{color:var(--cacao)}
+.v-terra{background:var(--terra-soft);border-color:var(--terra);color:#5e2522}.v-terra .vt{color:var(--terra)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:16px}
+.metric .ml{font-size:11px;letter-spacing:.2px;color:var(--cacao);font-weight:700}
+.metric .mv{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--azul);margin-top:6px;line-height:1}
+.metric .md{font-size:11.5px;color:var(--muted);margin-top:6px}
+.metric.hl{background:var(--azul)}.metric.hl .ml{color:var(--salmon-soft)}.metric.hl .mv{color:#fff}.metric.hl .md{color:rgba(255,255,255,.72)}
+.delta-up{color:var(--azul)}.delta-down{color:var(--terra)}
+
+.brk{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 0;border-top:1px dashed var(--line);font-size:14px}
+.brk:first-child{border-top:none}
+.brk .bv{font-family:var(--mono);font-weight:700;color:var(--azul)}
+.brk small{color:var(--muted)}
+.brk.tot{border-top:2px solid var(--azul);margin-top:4px;padding-top:14px}
+.brk.tot span:first-child{font-weight:700}.brk.tot .bv{font-size:18px}
+
+.recbox{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.recbox h4{font-size:15px;color:var(--azul);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.recbox h4 .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.recbox ul{list-style:none}
+.recbox li{font-size:13.5px;padding:7px 0 7px 22px;position:relative;border-top:1px solid var(--line);line-height:1.45}
+.recbox li:first-child{border-top:none}
+.recbox li:before{content:"→";position:absolute;left:0;color:var(--salmon);font-weight:700}
+.recbox li b{color:var(--azul)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.two-col{grid-template-columns:1fr}}
+.note{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px}
+.nudge{background:var(--salmon-soft);border:1px dashed var(--salmon);border-radius:12px;padding:12px 16px;font-size:13px;color:#5e2522;margin-bottom:16px}
+
+/* service recommendation */
+.service{background:linear-gradient(135deg,#063e4f,#02536A);color:#fff;border-radius:22px;padding:32px}
+.service .eyebrow{color:var(--salmon-soft)}
+.service .stitle{font-size:15px;color:rgba(255,255,255,.85);margin-top:14px;line-height:1.5;max-width:680px}
+.service .sname{font-size:clamp(26px,4vw,38px);font-weight:700;margin:18px 0 4px;line-height:1.05}
+.service .sname em{font-style:normal;color:var(--salmon)}
+.service .sreason{font-size:14.5px;color:rgba(255,255,255,.82);max-width:680px;line-height:1.55;margin-top:8px}
+.service .slever{font-size:13.5px;color:#F2B8B5;font-weight:600;margin-top:12px;max-width:680px}
+.svc-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+@media(max-width:680px){.svc-list{grid-template-columns:1fr 1fr}}
+.svc{background:rgba(255,255,255,.07);border:1.5px solid transparent;border-radius:12px;padding:13px}
+.svc.on{background:rgba(219,145,143,.18);border-color:var(--salmon)}
+.svc .sk{font-size:12.5px;font-weight:700}
+.svc .sd{font-size:11px;color:rgba(255,255,255,.65);margin-top:3px}
+.svc.on .sk{color:#F2B8B5}
+.wa-btn{display:inline-flex;align-items:center;gap:8px;margin-top:24px;background:var(--salmon);color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:12px;transition:.15s}
+.wa-btn:hover{background:#cf7e7c}
+.wa-note{font-size:12px;color:rgba(255,255,255,.6);margin-top:10px}
+
+footer{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.foot-mark{font-weight:700;letter-spacing:1px;color:var(--azul)}
+.foot-note{font-size:12px;color:var(--muted);max-width:560px}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media print{body{background:#fff;padding:0}.no-print{display:none!important}.card,.metric,.recbox,.svc{break-inside:avoid}.diag,.service{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Tu marca tiene dos relojes.<em>¿Mirás el que te aplaude o el que te paga?</em></h1>
+    <p class="lede">La marca personal no rinde como un anuncio. Tiene dos relojes corriendo a la vez: uno rápido —seguidores, alcance, mensajes que entran— que en semanas te dice si te están viendo. Y uno lento —clientes, facturación, rentabilidad— que se mueve en trimestres y es el único que confirma si esto, además de visible, <strong>es negocio</strong>. La visibilidad llega rápido; la autoridad y la plata se construyen despacio. El problema es que casi todas miran solo el reloj rápido. Cargá tus números y el tablero te dice, sin vueltas, en qué punto estás y qué decisión te conviene tomar.</p>
+  </header>
+
+  <div class="nudge no-print" id="nudge" style="display:none"></div>
+
+  <!-- 1. NEGOCIO -->
+  <section>
+    <div class="sec-head"><div class="sec-num">1</div><div class="sec-title">Tu negocio</div>
+      <div class="sec-sub">Cuatro respuestas rápidas. Definen cuánto deberías invertir y qué acciones te convienen.</div></div>
+    <div class="card">
+      <div class="grid g4">
+        <div class="field"><label>Tipo de negocio</label>
+          <select id="bizType">
+            <option value="servicios">Servicios high-ticket / consultoría</option>
+            <option value="cursos">Cursos e infoproductos</option>
+            <option value="membresia">Membresía / comunidad</option>
+            <option value="coaching">Coaching / acompañamiento</option>
+            <option value="imagen">Marca de imagen / lifestyle</option>
+            <option value="agencia">Agencia / servicios B2B</option>
+            <option value="producto">Producto físico / e-commerce de autor</option>
+          </select></div>
+        <div class="field"><label>Etapa de marca</label>
+          <select id="etapa">
+            <option value="dif">Diferenciada (vendés, sin conciencia plena)</option>
+            <option value="pos">Posicionada (saben por qué te eligen)</option>
+            <option value="aut">Autoridad (te observan otros sectores)</option>
+            <option value="est">Estrella (tu nombre vende)</option>
+          </select></div>
+        <div class="field"><label>¿Hace cuánto invertís en marca?</label>
+          <select id="antig">
+            <option value="lt3">Menos de 3 meses</option>
+            <option value="m3_6" selected>3 a 6 meses</option>
+            <option value="m6_12">6 a 12 meses</option>
+            <option value="gt12">Más de un año</option>
+          </select></div>
+        <div class="field"><label>Tu margen aproximado</label>
+          <select id="margenSel">
+            <option value="alto">Alto (~80%)</option>
+            <option value="medio" selected>Medio (~60%)</option>
+            <option value="bajo">Bajo (~40%)</option>
+            <option value="nose">No sé</option>
+          </select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FOTO DE HOY -->
+  <section>
+    <div class="sec-head"><div class="sec-num">2</div><div class="sec-title">Tu foto de hoy</div>
+      <div class="sec-sub">Solo lo que podés saber ahora, en promedio mensual. Si algún dato no lo tenés a mano, abajo te digo dónde encontrarlo.</div></div>
+    <div class="card">
+      <div class="grid g3">
+        <div class="field"><label>Facturación / mes ($)</label><input type="number" id="factN" value="9500"><span class="hint">Cobros del mes</span></div>
+        <div class="field"><label>Clientes nuevos / mes</label><input type="number" id="cliN" value="11"><span class="hint">Ventas cerradas en el mes</span></div>
+        <div class="field"><label>De esos, llegaron solos</label><input type="number" id="inbN" value="7"><span class="hint">Te buscaron a vos (no los fuiste a buscar)</span></div>
+        <div class="field"><label>A cuántos les diste descuento</label><input type="number" id="descN" value="2"><span class="hint">Cerraste bajando el precio de lista</span></div>
+        <div class="field"><label>Gasto en ads / mes ($)</label><input type="number" id="adsN" value="250"><span class="hint">Lo que pagás para que te encuentren</span></div>
+        <div class="field"><label>Inversión en marca / mes ($)</label><input type="number" id="invN" value="700"><span class="hint">Branding, fotos, eventos, PR, asesorías</span></div>
+      </div>
+      <div class="field" style="margin-top:16px"><label>¿Qué tan seguido te llegan solas invitaciones, menciones o búsquedas de tu nombre?</label>
+        <select id="signalNow">
+          <option value="1">Casi nunca</option>
+          <option value="2.5">De vez en cuando</option>
+          <option value="4" selected>Seguido</option>
+          <option value="5">Todo el tiempo</option>
+        </select></div>
+      <details>
+        <summary>¿Dónde encuentro estos datos?</summary>
+        <ul class="where">
+          <li><b>Facturación:</b> tus cobros del mes en el banco o Mercado Pago, o tu facturación de AFIP.</li>
+          <li><b>Clientes nuevos:</b> tu registro de ventas, CRM o agenda. Contá los cierres del mes.</li>
+          <li><b>Llegaron solos:</b> de cada venta, fijate de dónde vino: te escribió, te buscó o te recomendaron (= solos) vs. los que contactaste vos.</li>
+          <li><b>Con descuento:</b> cuántos cierres hiciste por debajo de tu precio de lista.</li>
+          <li><b>Ads:</b> el gasto del mes en el panel de Meta Ads o Google Ads.</li>
+          <li><b>Inversión en marca:</b> sumá branding, fotos, eventos, PR, asesorías y herramientas de ese mes.</li>
+          <li><b>Señales:</b> insights de Instagram (visitas al perfil, alcance de no seguidores, guardados) y tu casilla de invitaciones o menciones.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- 3. COMPARATIVO -->
+  <section>
+    <div class="sec-head"><div class="sec-num">3</div><div class="sec-title">Comparado con cuando empezaste</div>
+      <div class="sec-sub">Acá medimos el segundo reloj. Si no tenés los números exactos de antes, respondé de memoria: alcanza para una lectura adecuada.</div></div>
+    <div class="card">
+      <div class="toggle no-print">
+        <input type="checkbox" id="exactToggle">
+        <label for="exactToggle">Tengo los números exactos de hace unos meses (cargarlos da más precisión)</label>
+      </div>
+
+      <div id="cmpBox">
+        <div class="grid g2">
+          <div class="field"><label>Tu precio o ticket promedio, comparado con cuando empezaste</label>
+            <select class="cmp" id="cmpTicket"><option value="muchomas" selected>Mucho más alto</option><option value="algomas">Algo más alto</option><option value="igual">Igual</option><option value="menos">Más bajo</option><option value="nose">No estoy segura</option></select></div>
+          <div class="field"><label>Cantidad de clientes nuevos</label>
+            <select class="cmp" id="cmpCli"><option value="muchomas">Mucho más</option><option value="algomas" selected>Algo más</option><option value="igual">Igual</option><option value="menos">Menos</option><option value="nose">No estoy segura</option></select></div>
+          <div class="field"><label>Gente que te llega sola (inbound)</label>
+            <select class="cmp" id="cmpInb"><option value="muchomas" selected>Mucho más</option><option value="algomas">Algo más</option><option value="igual">Igual</option><option value="menos">Menos</option><option value="nose">No estoy segura</option></select></div>
+          <div class="field"><label>¿Cuánto tenés que bajar el precio para cerrar?</label>
+            <select class="cmp" id="cmpDisc"><option value="muchomenos" selected>Mucho menos que antes</option><option value="algomenos">Algo menos</option><option value="igual">Igual</option><option value="mas">Más que antes</option><option value="nose">No estoy segura</option></select></div>
+          <div class="field"><label>Te buscan, invitan y mencionan…</label>
+            <select class="cmp" id="cmpSignal"><option value="muchomas" selected>Mucho más</option><option value="algomas">Algo más</option><option value="igual">Igual</option><option value="menos">Menos</option><option value="nose">No estoy segura</option></select></div>
+        </div>
+      </div>
+
+      <div id="exactBox" style="display:none">
+        <div class="pillars" style="display:none"></div>
+        <p style="font-size:12.5px;color:var(--cacao);margin-bottom:12px">Cargá tu foto de hace ~3 meses. Mismos lugares que arriba: banco/Mercado Pago, tu registro de ventas y los paneles de ads.</p>
+        <div class="grid g3">
+          <div class="field"><label>Facturación / mes de antes ($)</label><input type="number" id="fact0" value="6000"></div>
+          <div class="field"><label>Clientes nuevos / mes de antes</label><input type="number" id="cli0" value="10"></div>
+          <div class="field"><label>Llegaban solos / mes</label><input type="number" id="inb0" value="3"></div>
+          <div class="field"><label>Con descuento / mes</label><input type="number" id="desc0" value="6"></div>
+          <div class="field"><label>Gasto en ads / mes de antes ($)</label><input type="number" id="ads0" value="500"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MAPA -->
+  <section>
+    <div class="sec-head"><div class="sec-num">4</div><div class="sec-title">Mapa de inversiones <span style="font-size:13px;color:var(--muted);font-weight:400">· opcional pero recomendado</span></div>
+      <div class="sec-sub">Listá cada gasto de marca por separado y el tablero te dice cuál seguir, escalar, vigilar o cortar. <b>Construcción</b> = lento (branding, fotos, eventos, PR). <b>Activación</b> = rápido y atribuible (lead magnet, lanzamiento).</div></div>
+    <div class="card">
+      <table class="imap">
+        <thead><tr>
+          <th style="width:30%">Acción</th><th style="width:16%">Tipo</th><th style="width:14%">Costo / mes</th>
+          <th style="width:12%">Meses activa</th><th style="width:16%">Retorno atribuido / mes</th><th style="width:12%">Veredicto</th><th></th>
+        </tr></thead>
+        <tbody id="imapBody"></tbody>
+      </table>
+      <div class="toolbar no-print"><button class="btn ghost" id="addRow">+ Agregar acción</button></div>
+      <p class="note">El “retorno atribuido” es la plata que esa acción te trajo de forma rastreable (preguntá a cada lead “¿cómo llegaste?” y “¿qué te hizo decidir?”). En construcción podés dejarlo en 0 los primeros meses: es inversión todavía madurando.</p>
+    </div>
+  </section>
+
+  <div class="cta-row no-print">
+    <a class="btn solid big" href="#diag">Ver mi diagnóstico ↓</a>
+  </div>
+
+  <!-- DIAGNOSTICO -->
+  <section id="diag">
+    <div class="sec-head"><div class="sec-num">★</div><div class="sec-title">Tu diagnóstico</div>
+      <div class="sec-sub">Se actualiza solo con cada dato que cargás.</div></div>
+    <div class="diag">
+      <div class="eyebrow">Salud de tu inversión en marca</div>
+      <span class="est-pill" id="estPill">Estimado a partir de tus comparativos</span>
+      <div class="health">
+        <div class="gauge">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="16"/>
+            <circle id="gaugeArc" cx="100" cy="100" r="86" fill="none" stroke="#DB918F" stroke-width="16" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="540"/>
+          </svg>
+          <div class="num"><b id="healthNum">0</b><s>de 100</s></div>
+        </div>
+        <div class="pillars">
+          <div class="pillar confianza"><div class="pn">Confianza</div><div class="pv" id="pConf">0</div><div class="bar"><i id="bConf" style="width:0%"></i></div><div class="pd">Te eligen y te buscan: señales + inbound.</div></div>
+          <div class="pillar seriedad"><div class="pn">Seriedad</div><div class="pv" id="pSer">0</div><div class="bar"><i id="bSer" style="width:0%"></i></div><div class="pd">Se traduce en plata: retorno + poder de precio.</div></div>
+          <div class="pillar crecimiento"><div class="pn">Crecimiento</div><div class="pv" id="pCre">0</div><div class="bar"><i id="bCre" style="width:0%"></i></div><div class="pd">Trayectoria: cuánto mejoraste vs. tu base.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="verdict" class="verdict-card v-cacao">
+      <div class="vk">Veredicto</div><div class="vt">—</div><div class="vb">—</div>
+      <div class="va"><b>Qué hacer</b><span>—</span></div>
+    </div>
+  </section>
+
+  <!-- ROI -->
+  <section>
+    <div class="sec-head"><div class="sec-num">$</div><div class="sec-title">El retorno, en plata</div>
+      <div class="sec-sub">Lo que ahora podés cobrar de más, más lo que dejaste de gastar persiguiendo clientes.</div></div>
+    <div class="metrics" style="margin-bottom:16px">
+      <div class="metric hl"><div class="ml">Retorno por cada $1</div><div class="mv" id="mRet">0.0x</div><div class="md">beneficio ÷ inversión</div></div>
+      <div class="metric"><div class="ml">Beneficio atribuible / mes</div><div class="mv" id="mBen">$0</div><div class="md">poder de precio + ahorro</div></div>
+      <div class="metric"><div class="ml">ROI mensual</div><div class="mv" id="mRoi">0%</div><div class="md">(beneficio − inversión) ÷ inversión</div></div>
+      <div class="metric"><div class="ml">Crecimiento de facturación</div><div class="mv" id="mGrow">0%</div><div class="md">hoy vs. base</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="eyebrow" style="color:var(--cacao)">Desglose del beneficio mensual</div>
+        <div style="margin-top:12px">
+          <div class="brk"><span>Poder de precio <small>(Δ ticket × clientes)</small></span><span class="bv" id="bkPrice">$0</span></div>
+          <div class="brk"><span>Ahorro de adquisición <small>(Δ costo × clientes)</small></span><span class="bv" id="bkCac">$0</span></div>
+          <div class="brk tot"><span>Beneficio atribuible / mes</span><span class="bv" id="bkTot">$0</span></div>
+          <div class="brk"><span>En ganancia neta <small>(según tu margen)</small></span><span class="bv" id="bkNet">$0</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="color:var(--cacao)">Cómo se movieron tus ratios</div>
+        <div style="margin-top:12px">
+          <div class="brk"><span>Ticket promedio</span><span class="bv" id="rTicket">—</span></div>
+          <div class="brk"><span>Inbound (vienen solos)</span><span class="bv" id="rInb">—</span></div>
+          <div class="brk"><span>Clientes con descuento</span><span class="bv" id="rDesc">—</span></div>
+          <div class="brk"><span>Costo de adquisición</span><span class="bv" id="rCac">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESUPUESTO -->
+  <section>
+    <div class="sec-head"><div class="sec-num">%</div><div class="sec-title">Cuánto deberías invertir</div>
+      <div class="sec-sub">Atado a tu facturación y tu etapa. El rango sano para sostenerlo sin ahogar el negocio.</div></div>
+    <div class="metrics">
+      <div class="metric hl"><div class="ml">Inversión sugerida / mes</div><div class="mv" id="mSug">$0</div><div class="md" id="mSugPct">—</div></div>
+      <div class="metric"><div class="ml">Rango sano</div><div class="mv" id="mRange" style="font-size:17px">—</div><div class="md">5% – 15% de tu facturación</div></div>
+      <div class="metric"><div class="ml">Invertís hoy</div><div class="mv" id="mNow">$0</div><div class="md" id="mGap">—</div></div>
+      <div class="metric"><div class="ml">Reparto sugerido</div><div class="mv" id="mSplit" style="font-size:17px">—</div><div class="md">construcción / activación</div></div>
+    </div>
+    <p class="note">Lo barato sale caro: pocas acciones de calidad le ganan a muchas que hay que corregir. Y necesitás un negocio que dé plata para bancar esto: la marca acelera, no reemplaza a las ventas.</p>
+  </section>
+
+  <!-- SEGMENTACION -->
+  <section>
+    <div class="sec-head"><div class="sec-num">→</div><div class="sec-title">Qué seguir, qué cortar, qué sumar</div>
+      <div class="sec-sub">Decisiones concretas, derivadas de tu mapa de inversiones y tu tipo de negocio.</div></div>
+    <div class="two-col">
+      <div class="recbox"><h4><span class="dot" style="background:var(--azul)"></span>Seguí y escalá</h4><ul id="recKeep"></ul></div>
+      <div class="recbox"><h4><span class="dot" style="background:var(--terra)"></span>Revisá o cortá</h4><ul id="recCut"></ul></div>
+    </div>
+    <div class="recbox" style="margin-top:16px"><h4><span class="dot" style="background:var(--salmon)"></span>Sumá según tu tipo de negocio <span id="bizLabel" style="font-size:12px;color:var(--muted);font-weight:400;margin-left:6px"></span></h4><ul id="recAdd"></ul></div>
+  </section>
+
+  <!-- SERVICIO (guiño asesorías) -->
+  <section>
+    <div class="service">
+      <div class="eyebrow">Tu próximo paso</div>
+      <div class="stitle">Llegar a ser autoridad no se hace sola, ni de un día para el otro. Según el punto en el que estás, este es el tipo de acompañamiento que más aceleraría tu retorno:</div>
+      <div class="sname" id="svcName">—</div>
+      <div class="sreason" id="svcReason">—</div>
+      <div class="slever" id="svcLever">—</div>
+      <div class="svc-list">
+        <div class="svc" data-svc="oneshot"><div class="sk">ONE SHOT</div><div class="sd">Una respuesta a tu caso, ya</div></div>
+        <div class="svc" data-svc="ns45"><div class="sk">Negocios Sólidos · 45 días</div><div class="sd">Salir del caos, ordenar ya</div></div>
+        <div class="svc" data-svc="ns90"><div class="sk">Negocios Sólidos · 90 días</div><div class="sd">De operar a dirigir y escalar</div></div>
+        <div class="svc" data-svc="fullday"><div class="sk">FULL DAY</div><div class="sd">Resolverlo en un día, a solas</div></div>
+      </div>
+      <a class="wa-btn" id="waBtn" href="#" target="_blank" rel="noopener">Escribirle a Agu por WhatsApp →</a>
+      <div class="wa-note">Te abre el chat con el mensaje listo según tu recomendación. Lo revisás antes de enviarlo.</div>
+    </div>
+  </section>
+
+  <div class="toolbar no-print" style="margin-top:26px">
+    <button class="btn solid" onclick="window.print()">Guardar mi diagnóstico (PDF)</button>
+    <button class="btn" id="exportBtn">Exportar mis números (.json)</button>
+    <button class="btn ghost" id="resetBtn">Reiniciar</button>
+  </div>
+
+  <footer>
+    <div class="foot-mark">Cra. Agustina Pérez</div>
+    <div class="foot-note">La marca compone, no rinde lineal. Solo los largoplacistas llegan a ser autoridad: este tablero existe para que sepas cuándo bancar y cuándo doblar la apuesta, con criterio financiero y no con sensaciones.</div>
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id)?.value);return isNaN(v)?0:v;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const money=v=>(v<0?"-$":"$")+Math.abs(Math.round(v)).toLocaleString('es-AR');
+const pct=v=>(v>=0?"":"−")+Math.abs(Math.round(v*100))+"%";
+const mult=v=>v.toFixed(1)+"x";
+
+const GROW={muchomas:1.6,algomas:1.25,igual:1.0,menos:0.8,nose:1.0};
+const DISC={muchomenos:1.8,algomenos:1.4,igual:1.0,mas:0.6,nose:1.0};
+const ANTIG={lt3:2,m3_6:4,m6_12:9,gt12:14};
+const MARG={alto:0.8,medio:0.6,bajo:0.4,nose:0.7};
+
+/* investment map */
+const imapBody=$("imapBody");
+function rowHTML(d={}){return `<tr>
+  <td><input type="text" class="i-name" placeholder="Ej: fotos profesionales" value="${d.name||''}"></td>
+  <td><select class="i-type"><option value="con"${d.type==='con'?' selected':''}>Construcción</option><option value="act"${d.type==='act'?' selected':''}>Activación</option></select></td>
+  <td><input type="number" class="i-cost" value="${d.cost??''}" placeholder="0"></td>
+  <td><input type="number" class="i-mon" value="${d.mon??''}" placeholder="0"></td>
+  <td><input type="number" class="i-ret" value="${d.ret??''}" placeholder="0"></td>
+  <td class="verdict"><span class="chip idle">—</span></td>
+  <td><button class="rm no-print" title="Quitar">×</button></td></tr>`;}
+function addRow(d){const t=document.createElement('tbody');t.innerHTML=rowHTML(d);const row=t.firstElementChild;imapBody.appendChild(row);
+  row.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',recompute));
+  row.querySelector('.rm').addEventListener('click',()=>{row.remove();recompute();});}
+[{name:'Branding + fotos profesionales',type:'con',cost:300,mon:4,ret:0},
+ {name:'Lead magnet + newsletter',type:'act',cost:150,mon:4,ret:600},
+ {name:'Asesoría de posicionamiento',type:'con',cost:250,mon:4,ret:0}].forEach(addRow);
+$("addRow").addEventListener('click',()=>addRow());
+
+function classifyRow(type,cost,mon,ret){
+  const roi=cost>0?ret/cost:0;
+  if(cost<=0)return['idle','—'];
+  if(type==='act'){if(mon>=2&&roi<1)return['cortar','CORTAR'];if(roi>=2)return['escalar','ESCALAR'];if(roi>=1)return['mantener','MANTENER'];return['vigilar','VIGILAR'];}
+  if(mon<3)return['mantener','MANTENER'];if(roi>=1.5)return['escalar','ESCALAR'];if(ret>0)return['mantener','MANTENER'];return['vigilar','VIGILAR'];
+}
+
+const BIZ={
+  servicios:{label:'· servicios high-ticket',lever:'En servicios high-ticket, lo que más mueve el retorno es la validación externa: testimonios en video, casos con números y escenarios que justifiquen tu ticket.',items:[
+    'Testimonios en <b>video</b> y casos con números: tu prueba social más difícil de falsificar.',
+    'Charlas en espacios e instituciones del nicho: validación que justifica el ticket alto.',
+    'PR y notas en medios: suben tu percepción de autoridad.',
+    'Eventos presenciales íntimos con clientes ideales: el offline filtra y convierte.',
+    'Un método propio con nombre: te saca de competir por precio.']},
+  cursos:{label:'· cursos e infoproductos',lever:'En infoproductos, el retorno se acelera afinando la activación: un lead magnet que convierta y una secuencia que caliente antes de vender.',items:[
+    'Lead magnet potente + newsletter: tu activo de activación más medible.',
+    'Webinars o masterclasses: calientan al lead y acortan el ciclo de venta.',
+    'Podcast propio o ser invitada: autoridad sostenida y tráfico cualificado.',
+    'Series de contenido por temática: construyen el “por qué con vos”.',
+    'Colaboraciones con pares: te meten en audiencias afines.']},
+  membresia:{label:'· membresía / comunidad',lever:'En membresías, tu retorno ES la retención: lo que más rinde es cuidar la experiencia del miembro y la pertenencia.',items:[
+    'Lives recurrentes y rituales de comunidad: la pertenencia retiene.',
+    'Experiencia del miembro cuidada: tu retención es tu ROI.',
+    'Contenido seriado con calendario fijo: consistencia = renovaciones.',
+    'Encuentros presenciales: convierten miembros en evangelizadores.',
+    'Una causa que los una: genera efecto de arrastre.']},
+  coaching:{label:'· coaching / acompañamiento',lever:'En acompañamiento, el retorno crece con la confianza: storytelling real y testimonios de transformación pesan más que la teoría.',items:[
+    'Storytelling en primera persona y momentos bisagra: conectás desde lo humano.',
+    'Testimonios de transformación reales: acá la prueba social manda.',
+    'Vulnerabilidad estratégica: cercanía que deriva en consultas.',
+    'Grupos o programas cerrados: prueba social colectiva y mejor ticket.',
+    'Cuidado de imagen y tono cálido: tu presencia es parte del mensaje.']},
+  imagen:{label:'· marca de imagen / lifestyle',lever:'En marca de imagen, la estética ES el producto: una dirección visual coherente y prensa aspiracional sostienen precios premium.',items:[
+    'Dirección estética coherente (feed, portadas, branding).',
+    'Colaboraciones y canjes con marcas afines: validación cruzada.',
+    'Prensa y editoriales: posicionamiento aspiracional.',
+    'Embajadores o rostros aliados: prueba social de alto nivel.',
+    'Universo de marca con concepto propio: te vuelve reconocible.']},
+  agencia:{label:'· agencia / B2B',lever:'En B2B, lo que más convierte es la prueba dura: casos con métricas y contenido técnico que te posicione como referente.',items:[
+    'Casos de éxito con métricas y antes/después.',
+    'Contenido técnico y marcos propios (LinkedIn, newsletter).',
+    'Webinars o reportes de industria: leads cualificados.',
+    'Ser invitada a podcasts y eventos del sector.',
+    'Alianzas con empresas complementarias: canal de referidos.']},
+  producto:{label:'· producto físico / e-commerce de autor',lever:'En producto, el retorno sube con valor percibido: detrás de escena, reseñas de clientes y una historia de origen fuerte.',items:[
+    'Detrás de escena y proceso: humaniza y sube el valor percibido.',
+    'Reseñas y contenido de clientes (UGC): mueven la conversión.',
+    'Colaboraciones y ediciones limitadas: activan escasez y deseo.',
+    'Prensa, ferias o pop-ups: el offline da solidez.',
+    'Historia de origen fuerte: te diferencia del genérico.']}
+};
+
+const SVC={
+  oneshot:{html:'ONE SHOT',plain:'ONE SHOT'},
+  ns45:{html:'Negocios Sólidos · <em>45 días</em>',plain:'Negocios Sólidos 45 días'},
+  ns90:{html:'Negocios Sólidos · <em>90 días</em>',plain:'Negocios Sólidos 90 días'},
+  fullday:{html:'FULL DAY',plain:'FULL DAY'}
+};
+function pickService(state,etapa){
+  const adv=(etapa==='aut'||etapa==='est');
+  switch(state){
+    case 'noinvest': return {svc:'oneshot',reason:'Estás arrancando y la pregunta es “¿por dónde empiezo?”. No necesitás meterte en un proceso largo todavía: una sesión ONE SHOT te da una respuesta personalizada a tu caso y el primer paso concreto, sin comprometerte a más.'};
+    case 'mixto': return {svc:'oneshot',reason:'Lo tuyo hoy es una decisión puntual: “¿qué hago con esto?”. Una sesión ONE SHOT, 1:1, para ordenar el diagnóstico y darte la respuesta — sin entrar todavía en un proceso de semanas.'};
+    case 'temprano': return {svc:'oneshot',reason:'Estás en el punto donde una se pregunta “¿esto me conviene, sigo o no?”. Una sesión ONE SHOT, en chiquito y a solas con Agu, te confirma si vas bien y qué sostener: justo lo que necesitás antes de aflojar.'};
+    case 'sostene': return adv
+      ? {svc:'fullday',reason:'Ya estás en zona sana y valorás tu tiempo más que nada. Un FULL DAY privado e intensivo para consolidar todo de una y salir con el sistema andando en un día — sin procesos largos ni compartir tus números con nadie.'}
+      : {svc:'oneshot',reason:'Estás en zona sana y solo necesitás destrabar un punto. Una sesión ONE SHOT, 1:1, para afinar lo que más mueve la aguja y ordenar el retorno sin reconstruir nada.'};
+    case 'conversion': return {svc:'ns45',reason:'Tenés el quilombo identificado: la atención está, falta convertirla en plata. Negocios Sólidos 45 días es el intensivo corto para ordenar la oferta y la activación de una vez, en semanas y no en meses.'};
+    case 'cambia': return {svc:'ns45',reason:'Sabés que algo está desordenado y querés salir del caos ya. Negocios Sólidos 45 días te ordena el qué y el dónde de una vez, intensivo y corto, para que la inversión empiece a rendir.'};
+    case 'dobla': return adv
+      ? {svc:'fullday',reason:'Tenés palanca, plata y poco tiempo. Un FULL DAY privado para consolidar la escala de golpe y salir con el plan andando en un día — la intensidad a solas que preferís cuando detestás los procesos largos.'}
+      : {svc:'ns90',reason:'Ya estás ordenada y con palanca: el próximo salto es de rol, dejar de operar y empezar a dirigir. Negocios Sólidos 90 días es el acompañamiento sostenido para delegar, armar equipo y escalar como empresaria.'};
+    default: return {svc:'oneshot',reason:'Una sesión ONE SHOT para ordenar el diagnóstico y definir el foco.'};
+  }
+}
+
+function recompute(){
+  const factN=num('factN'),cliN=num('cliN'),inbN=num('inbN'),descN=num('descN'),adsN=num('adsN'),invN=num('invN');
+  const meses=ANTIG[$('antig').value], margen=MARG[$('margenSel').value];
+  const leadNow=clamp(parseFloat($('signalNow').value)/5,0,1);
+  const exact=$('exactToggle').checked;
+
+  let fact0,cli0,inb0,desc0,ads0;
+  if(exact){
+    fact0=num('fact0');cli0=num('cli0');inb0=num('inb0');desc0=num('desc0');ads0=num('ads0');
+  } else {
+    cli0=cliN/GROW[$('cmpCli').value];
+    const ticketNow=cliN?factN/cliN:0;
+    const ticket0=ticketNow/GROW[$('cmpTicket').value];
+    fact0=ticket0*cli0;
+    const inbNp=cliN?inbN/cliN:0;
+    const inb0p=clamp(inbNp/GROW[$('cmpInb').value],0,1);
+    inb0=inb0p*cli0;
+    const descNp=cliN?descN/cliN:0;
+    const desc0p=clamp(descNp*DISC[$('cmpDisc').value],0,1);
+    desc0=desc0p*cli0;
+    ads0=adsN;
+  }
+  const leadBase=clamp(leadNow/GROW[$('cmpSignal').value],0,1);
+
+  const ticket0=cli0?fact0/cli0:0, ticketN=cliN?factN/cliN:0;
+  const poderPrecio=(ticketN-ticket0)*cliN;
+  const cac0=cli0?ads0/cli0:0, cacN=cliN?adsN/cliN:0;
+  const ahorroCAC=(cac0-cacN)*cliN;
+  const beneficio=poderPrecio+ahorroCAC;
+  const retornoX1=invN?beneficio/invN:0, roiPct=invN?(beneficio-invN)/invN:0;
+  const inb0p=cli0?inb0/cli0:0, inbNp=cliN?inbN/cliN:0;
+  const desc0p=cli0?desc0/cli0:0, descNp=cliN?descN/cliN:0;
+  const factGrowth=fact0?(factN-fact0)/fact0:0;
+  const leadMomentum=(leadNow-leadBase)*100;
+
+  const confianza=clamp(0.6*leadNow+0.4*inbNp,0,1)*100;
+  const priceScore=clamp(0.5+(desc0p-descNp),0,1);
+  const seriedad=clamp(0.65*clamp(retornoX1/4,0,1)+0.35*priceScore,0,1)*100;
+  const crecimiento=clamp(0.5*clamp(leadMomentum/40+0.5,0,1)+0.5*clamp(factGrowth/0.3+0.2,0,1),0,1)*100;
+  const health=Math.round(0.40*seriedad+0.35*confianza+0.25*crecimiento);
+
+  $('healthNum').textContent=health;
+  $('gaugeArc').style.strokeDashoffset=540-540*(health/100);
+  $('gaugeArc').style.stroke=health>=66?'#5FB0C6':health>=40?'#DB918F':'#C98C82';
+  $('pConf').textContent=Math.round(confianza);$('bConf').style.width=confianza+'%';
+  $('pSer').textContent=Math.round(seriedad);$('bSer').style.width=seriedad+'%';
+  $('pCre').textContent=Math.round(crecimiento);$('bCre').style.width=crecimiento+'%';
+  $('estPill').style.display=exact?'none':'inline-block';
+
+  const finPositive=retornoX1>=1.2, finStrong=retornoX1>=3;
+  const leadHigh=leadNow>=0.55||leadMomentum>=15;
+  const flatFin=Math.abs(beneficio)<invN*0.4 && factGrowth<0.05;
+  const nothingMoving=leadMomentum<8 && flatFin;
+  let state;
+  if(invN<=0)state='noinvest';
+  else if(finStrong&&(leadHigh||crecimiento>=55))state='dobla';
+  else if(finPositive)state='sostene';
+  else if(leadHigh&&meses<6)state='temprano';
+  else if(meses>=6&&leadHigh&&!finPositive)state='conversion';
+  else if(meses>=6&&nothingMoving)state='cambia';
+  else state='mixto';
+
+  const V={
+    noinvest:['v-azul','Todavía no estás midiendo','Aún no cargás una inversión de marca con plan. Sin un presupuesto sostenido y separado del resto, no hay nada que medir: te movés por inercia.','Definí un presupuesto mensual fijo (mirá la sección de cuánto invertir) y empezá a registrar trimestre a trimestre.'],
+    dobla:['v-azul','Doblá la apuesta','El retorno financiero es fuerte y las señales acompañan: encontraste palanca. La marca baja lo que te cuesta conseguir clientes y sube lo que podés cobrar.','Aumentá la inversión en lo que ya funciona y subí tu ticket: el mercado ya te valida.'],
+    sostene:['v-salmon','Ya ves retorno — sostené y optimizá','La marca ya te devuelve más de lo que invertís. Zona sana: ahora el juego es eficiencia, no volumen.','Sostené el ritmo, cortá lo que no rinde y reinvertí ese dinero en lo que más retorno trae.'],
+    temprano:['v-cacao','Es temprano — bancá','Las señales se mueven, pero la plata todavía no llegó. Es exactamente lo que pasa antes de que la marca pague: el tramo donde casi todas abandonan.','No toques el presupuesto ni cambies el rumbo. Seguí registrando: la huella financiera aparece en trimestres, no en semanas.'],
+    conversion:['v-terra','Tu marca crece pero no monetiza','Llevás tiempo y las señales suben (te ven, te buscan), pero no se traduce en plata. El problema no es la visibilidad: es la conversión o la oferta.','Revisá tu oferta y tu activación. Sumá un lead magnet o lanzamiento que capture la atención que ya generaste.'],
+    cambia:['v-terra','Cambiá el qué, no el cuánto','Llevás varios trimestres y no se mueve nada, ni señales ni plata. El presupuesto no es el problema: es el contenido o las salas equivocadas.','No bajes la inversión: cambiá la acción. Otro ángulo, otros espacios, otra prueba social. El dinero está bien puesto, el destino no.'],
+    mixto:['v-cacao','Señales mixtas — afiná','Hay movimiento pero sin un patrón claro todavía. Necesitás más trimestres de datos o limpiar el ruido de tus inversiones.','Cargá el mapa de inversiones con detalle para ver qué línea tira del resultado, y volvé el próximo trimestre con la foto nueva.']
+  };
+  const v=V[state], vc=$('verdict');
+  vc.className='verdict-card '+v[0];
+  vc.querySelector('.vt').textContent=v[1];
+  vc.querySelector('.vb').textContent=v[2];
+  vc.querySelector('.va span').textContent=v[3];
+
+  $('mRet').textContent=mult(retornoX1);
+  $('mBen').textContent=money(beneficio);
+  $('mRoi').textContent=pct(roiPct);
+  $('mGrow').textContent=pct(factGrowth);
+  $('bkPrice').textContent=money(poderPrecio);
+  $('bkCac').textContent=money(ahorroCAC);
+  $('bkTot').textContent=money(beneficio);
+  $('bkNet').textContent=money(beneficio*margen);
+
+  const dt=(v0,v1,fmt,inv=false)=>{const d=v1-v0;const cls=(inv?-d:d)>=0?'delta-up':'delta-down';const a=d>0?'↑':(d<0?'↓':'→');return `${fmt(v1)} <span class="${cls}">${a}</span>`;};
+  $('rTicket').innerHTML=dt(ticket0,ticketN,money);
+  $('rInb').innerHTML=dt(inb0p,inbNp,x=>Math.round(x*100)+'%');
+  $('rDesc').innerHTML=dt(desc0p,descNp,x=>Math.round(x*100)+'%',true);
+  $('rCac').innerHTML=dt(cac0,cacN,money,true);
+
+  const etapaPct={dif:0.13,pos:0.10,aut:0.08,est:0.06}[$('etapa').value];
+  const sug=factN*etapaPct;
+  $('mSug').textContent=money(sug);
+  $('mSugPct').textContent=Math.round(etapaPct*100)+'% de tu facturación';
+  $('mRange').textContent=money(factN*0.05)+' – '+money(factN*0.15);
+  $('mNow').textContent=money(invN);
+  const gap=invN-sug;
+  $('mGap').textContent=Math.abs(gap)<sug*0.1?'En el rango sugerido':(gap<0?'Te falta '+money(-gap):'Estás '+money(gap)+' por encima');
+  const conPct=($('etapa').value==='aut'||$('etapa').value==='est')?0.5:0.6;
+  $('mSplit').textContent=Math.round(conPct*100)+' / '+Math.round((1-conPct)*100);
+
+  const keep=[],cut=[];let cortarPlata=0;
+  imapBody.querySelectorAll('tr').forEach(tr=>{
+    const name=tr.querySelector('.i-name').value||'(acción sin nombre)';
+    const type=tr.querySelector('.i-type').value;
+    const cost=parseFloat(tr.querySelector('.i-cost').value)||0;
+    const mon=parseFloat(tr.querySelector('.i-mon').value)||0;
+    const ret=parseFloat(tr.querySelector('.i-ret').value)||0;
+    const [cls,label]=classifyRow(type,cost,mon,ret);
+    const chip=tr.querySelector('.chip');chip.className='chip '+cls;chip.textContent=label;
+    const roi=cost>0?ret/cost:0;
+    if(cls==='escalar'){keep.push(`<b>${name}</b> — rinde ${roi.toFixed(1)}x. Metele más presupuesto.`);}
+    else if(cls==='mantener'){keep.push(`<b>${name}</b> — ${type==='con'?'construcción sana, sostené y dale tiempo.':'rinde, mantenelo.'}`);}
+    else if(cls==='vigilar'){cut.push(`<b>${name}</b> — sin retorno claro. Ponele métrica de atribución y decidí el próximo trimestre.`);}
+    else if(cls==='cortar'){cut.push(`<b>${name}</b> — ${mon} meses de activación sin devolver lo que cuesta. Cortala y reasigná los ${money(cost)}.`);cortarPlata+=cost;}
+  });
+  if(cortarPlata>0)cut.push(`<b>Total a reasignar:</b> ${money(cortarPlata)}/mes hacia lo que sí escala.`);
+  if(!keep.length)keep.push('Cargá tus acciones en el mapa de inversiones para ver cuáles seguir.');
+  if(!cut.length)cut.push('Nada para cortar por ahora. Buena señal: tu plata está bien puesta.');
+  $('recKeep').innerHTML=keep.map(t=>`<li>${t}</li>`).join('');
+  $('recCut').innerHTML=cut.map(t=>`<li>${t}</li>`).join('');
+
+  const biz=BIZ[$('bizType').value];
+  $('bizLabel').textContent=biz.label;
+  $('recAdd').innerHTML=biz.items.map(t=>`<li>${t}</li>`).join('');
+
+  const rec=pickService(state,$('etapa').value);
+  $('svcName').innerHTML=SVC[rec.svc].html;
+  $('svcReason').textContent=rec.reason;
+  $('svcLever').textContent=biz.lever;
+  document.querySelectorAll('.svc').forEach(el=>el.classList.toggle('on',el.dataset.svc===rec.svc));
+  const waMsg=`Hola Agu! Hice el medidor de ROI de marca y me salió recomendado: ${SVC[rec.svc].plain}. Quiero agendar para hablarlo.`;
+  $('waBtn').href='https://wa.me/59898625360?text='+encodeURIComponent(waMsg);
+
+  const missing=[];
+  if(cliN<=0)missing.push('clientes nuevos / mes');
+  if(factN<=0)missing.push('facturación / mes');
+  if(invN<=0)missing.push('inversión en marca / mes');
+  const nd=$('nudge');
+  if(missing.length){nd.style.display='block';nd.innerHTML=`<b>Para un diagnóstico completo, cargá:</b> ${missing.join(', ')}.`;}
+  else nd.style.display='none';
+}
+
+$('exactToggle').addEventListener('change',()=>{
+  const ex=$('exactToggle').checked;
+  $('exactBox').style.display=ex?'block':'none';
+  $('cmpBox').style.display=ex?'none':'block';
+  recompute();
+});
+
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',recompute));
+
+$('exportBtn').addEventListener('click',()=>{
+  const data={};
+  document.querySelectorAll('input,select').forEach(el=>{if(el.id)data[el.id]=el.type==='checkbox'?el.checked:el.value;});
+  data.inversiones=[...imapBody.querySelectorAll('tr')].map(tr=>({name:tr.querySelector('.i-name').value,type:tr.querySelector('.i-type').value,cost:tr.querySelector('.i-cost').value,mon:tr.querySelector('.i-mon').value,ret:tr.querySelector('.i-ret').value}));
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-roi-de-marca.json';a.click();
+});
+$('resetBtn').addEventListener('click',()=>{
+  if(!confirm('¿Borrar todos los datos y empezar de cero?'))return;
+  document.querySelectorAll('input[type=number]').forEach(el=>el.value='0');
+  document.querySelectorAll('input[type=text]').forEach(el=>el.value='');
+  recompute();
+});
+
+recompute();
+</script>
+</body>
+</html>
